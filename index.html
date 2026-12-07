@@ -1254,7 +1254,7 @@ table.rt tr.tot td {
 <script>
 const Q = new URLSearchParams(location.search);
 const K = (Q.get('t') || '').replace(/[^A-Za-z0-9_-]/g, ''), AK = Q.get('admin') || '', PT = (Q.get('p') || '').replace(/[^A-Za-z0-9_-]/g, ''), CT = (Q.get('c') || '').replace(/[^A-Za-z0-9_-]/g, '');
-const API = 'https://script.google.com/macros/s/AKfycbyots2h7mftWiQb6P1_XfUq8piX56nNNuRfJtI_nUaFr8bfkPIICR4FoMAiRpX9A9tm/exec';
+const API = 'PASTE-YOUR-APPS-SCRIPT-EXEC-URL-HERE';
 const STATIC = !!API;
 const NL = String.fromCharCode(10); // new line (no backslashes anywhere in this file)
 const $ = (s) => document.querySelector(s);
@@ -1360,6 +1360,13 @@ async function copy(text, okMsg) {
   );
 }
 
+/* position: 0 means the student has no position (failed a subject) */
+function posKey(r) {
+  return r[7] > 0 ? r[7] : 1000000;
+}
+function posTxt(r) {
+  return r[7] > 0 ? String(r[7]) : '–';
+}
 window.PARTS = (window.PARTS || []).concat('base');
 </script>
 <script>
@@ -2715,10 +2722,10 @@ function secTable(s) {
     });
   rows.sort(function (a, b) {
     if (RS.order === 'roll') return rollCmp(a[0], b[0]);
-    return a[7] - b[7] || rollCmp(a[0], b[0]);
+    return posKey(a) - posKey(b) || rollCmp(a[0], b[0]);
   });
   var out = rows.map(function (r) {
-    var t = '<tr>' + td(r[7]) + td(esc(r[0])) + td(esc(r[1]), 'l') + td(esc(r[2]), 'l');
+    var t = '<tr>' + td(posTxt(r)) + td(esc(r[0])) + td(esc(r[1]), 'l') + td(esc(r[2]), 'l');
     r[3].forEach(function (m, j) {
       var bad = m === '' || m === 'A' || m < s.subjects[j].p;
       t += td(m === '' ? '–' : m, bad ? 'bad' : '');
@@ -2795,7 +2802,7 @@ function rsExport() {
   if (RS.incSum) tabs.push(sum);
   secs.forEach(function (s) {
     var rows = s.rows.slice().sort(function (p, q) {
-      if (RS.dlOrder === 'pos') return p[7] - q[7] || rollCmp(p[0], q[0]);
+      if (RS.dlOrder === 'pos') return posKey(p) - posKey(q) || rollCmp(p[0], q[0]);
       return rollCmp(p[0], q[0]);
     });
     var head = ['Pos', 'Roll', 'Name', "Father's name"].concat(
@@ -2821,7 +2828,7 @@ function rsExport() {
       fail = [],
       body = [];
     rows.forEach(function (r, i) {
-      body.push([r[7], r[0], r[1], r[2]].concat(r[3], [r[4], r[5], r[6], r[8], r[9]]));
+      body.push([posTxt(r), r[0], r[1], r[2]].concat(r[3], [r[4], r[5], r[6], r[8], r[9]]));
       r[3].forEach(function (m, j) {
         if (m === '' || m === 'A' || m < s.subjects[j].p) bad.push([i, 4 + j]);
       });
@@ -2890,7 +2897,7 @@ function stuTab(m) {
     blocks: [
       { head: ['Roll', 'Name', "Father's name", 'Class', 'Section', 'Exam'], rows: [[r[0], r[1], r[2], s.cls, s.name, RS.vt]] },
       { title: 'Subjects', head: ['Subject', 'Total', 'Passing', 'Obtained', 'Status'], rows: rows, good: good, fail: fail, bad: bad },
-      { title: 'Result', head: ['Obtained', 'Total', 'Percentage', 'Position', 'Failed subjects', 'Result', 'Grade'], rows: [[r[4], s.total, r[5], r[7], r[6], r[8], r[9]]], good: r[8] === 'Pass' ? [[0, 5]] : [], fail: r[8] === 'Pass' ? [] : [[0, 5]] },
+      { title: 'Result', head: ['Obtained', 'Total', 'Percentage', 'Position', 'Failed subjects', 'Result', 'Grade'], rows: [[r[4], s.total, r[5], posTxt(r), r[6], r[8], r[9]]], good: r[8] === 'Pass' ? [[0, 5]] : [], fail: r[8] === 'Pass' ? [] : [[0, 5]] },
     ],
   };
 }
@@ -2908,7 +2915,7 @@ function stuCard(m) {
     return '<tr>' + td(esc(sb.n), 'l') + td(sb.t) + td(sb.p) + td(v === '' ? '–' : v, isBad ? 'bad' : '') + td(pfChip(isBad ? 'Fail' : 'Pass')) + '</tr>';
   });
   h += table([th('Subject', 'l'), th('Total'), th('Passing'), th('Obtained'), th('Status')], rows);
-  h += '<div class="rs-kpis k4">' + kpi('', r[4] + ' / ' + s.total, 'Marks') + kpi('', f1(r[5]) + '%', 'Percentage') + kpi('', r[7], 'Position in section') + kpi(r[6] ? 'bad' : '', r[6], 'Failed subjects') + '</div>';
+  h += '<div class="rs-kpis k4">' + kpi('', r[4] + ' / ' + s.total, 'Marks') + kpi('', f1(r[5]) + '%', 'Percentage') + kpi('', posTxt(r), 'Position in section') + kpi(r[6] ? 'bad' : '', r[6], 'Failed subjects') + '</div>';
   if (f && f.busy) h += '<div class="note ok">Preparing the file…</div>';
   else if (f && f.files) h += '<div class="rs-dl"><a href="' + f.files.xlsx + '" target="_blank" rel="noopener">Download Excel</a><a href="' + f.files.pdf + '" target="_blank" rel="noopener">Download PDF</a><a class="ghost" href="' + f.files.url + '" target="_blank" rel="noopener">Open</a></div>';
   else h += '<div class="rs-dl"><button class="btn" data-rs="dl1" data-key="' + esc(key) + '">Download this result</button></div>';
@@ -3479,7 +3486,7 @@ function cardDraw(doc, d, issued) {
   /* four summary boxes */
   var bx = [13, 60, 107, 154],
     bl = ['PERCENTAGE', 'GRADE', 'POSITION IN SECTION', 'FAILED SUBJECTS'],
-    bv = [oneDec(r[5]) + '%', String(r[9]), ordN(r[7]), String(r[6])];
+    bv = [oneDec(r[5]) + '%', String(r[9]), r[7] > 0 ? ordN(r[7]) : '-', String(r[6])];
   bx.forEach(function (x, i) {
     stroke(LINE);
     doc.setLineWidth(0.3);
@@ -3511,7 +3518,7 @@ function cardDraw(doc, d, issued) {
     ink(MUT);
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(7.5);
-    var note = 'Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. An empty or absent (A) mark counts as failed.';
+    var note = 'Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. An empty or absent (A) mark counts as failed. A position is given only to students who pass every subject.';
     doc.text(doc.splitTextToSize(note, 180), 105, y + 2, { align: 'center' });
   }
   /* signatures */
@@ -3522,7 +3529,7 @@ function cardDraw(doc, d, issued) {
     ink(INK);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
-    doc.text(['Class Teacher', 'Examination Incharge', 'Assistant Vice Principal'][i], cx, 277.5, { align: 'center' });
+    doc.text(['Examination Incharge', 'Assistant Vice Principal', 'Vice Principal'][i], cx, 277.5, { align: 'center' });
   });
   /* footer */
   stroke(LINE);
@@ -3882,9 +3889,9 @@ function rcHtml(d) {
     '<div class="rc-i"><div><span>Student name</span><b>' + esc(r[1]) + '</b></div><div><span>Roll number</span><b>' + esc(r[0]) + '</b></div><div><span>Father’s name</span><b>' + esc(r[2] || '–') + '</b></div><div><span>Exam</span><b>' + esc(d.term) + '</b></div></div>' +
     '<table><thead><tr><th>Sr</th><th class="l">Subject</th><th>Total</th><th>Passing</th><th>Obtained</th><th>Status</th></tr></thead><tbody>' + rows +
     '<tr class="tt"><td></td><td class="l"><b>Total</b></td><td><b>' + d.total + '</b></td><td></td><td><b>' + r[4] + '</b></td><td></td></tr></tbody></table>' +
-    '<div class="rc-k"><div><span>Percentage</span><b>' + oneDec(r[5]) + '%</b></div><div><span>Grade</span><b>' + esc(r[9]) + '</b></div><div><span>Position</span><b>' + ordN(r[7]) + '</b></div><div><span>Failed subjects</span><b class="' + (r[6] ? 'bad' : '') + '">' + r[6] + '</b></div></div>' +
+    '<div class="rc-k"><div><span>Percentage</span><b>' + oneDec(r[5]) + '%</b></div><div><span>Grade</span><b>' + esc(r[9]) + '</b></div><div><span>Position</span><b>' + (r[7] > 0 ? ordN(r[7]) : '–') + '</b></div><div><span>Failed subjects</span><b class="' + (r[6] ? 'bad' : '') + '">' + r[6] + '</b></div></div>' +
     '<div class="rc-r ' + (pass ? 'p' : 'f') + '"><b>RESULT: ' + (pass ? 'PASS' : 'FAIL') + '</b><span>' + esc(cardRemark(d)) + '</span></div>' +
-    '<p class="rc-n">Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. An empty or absent mark counts as failed.</p></div></div>'
+    '<p class="rc-n">Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. An empty or absent mark counts as failed. A position is given only to students who pass every subject.</p></div></div>'
   );
 }
 async function initP() {
@@ -4100,7 +4107,7 @@ function ctTable() {
       var v = r[3][j];
       h += '<td class="' + (isBadMark(v, sb.p) ? 'bad' : '') + '">' + (v === '' ? '–' : esc(v)) + '</td>';
     });
-    h += '<td><b>' + r[4] + '</b></td><td>' + oneDec(r[5]) + '</td><td>' + esc(r[9]) + '</td><td>' + r[7] + '</td><td class="' + (r[8] === 'Pass' ? 'good' : 'bad') + '"><b>' + r[8] + '</b></td><td><button class="btn ghost sm" data-ct="card" data-roll="' + esc(r[0]) + '">Card</button></td></tr>';
+    h += '<td><b>' + r[4] + '</b></td><td>' + oneDec(r[5]) + '</td><td>' + esc(r[9]) + '</td><td>' + posTxt(r) + '</td><td class="' + (r[8] === 'Pass' ? 'good' : 'bad') + '"><b>' + r[8] + '</b></td><td><button class="btn ghost sm" data-ct="card" data-roll="' + esc(r[0]) + '">Card</button></td></tr>';
   });
   return h + '</tbody></table></div>';
 }
@@ -4261,7 +4268,7 @@ document.addEventListener('click', function (e) {
               r[3].map(function (v) {
                 return v === '' ? 'Absent' : v;
               }),
-              [r[4], CTR.total, r[5], r[6], r[7], r[8], r[9]]
+              [r[4], CTR.total, r[5], r[6], r[7] > 0 ? r[7] : '', r[8], r[9]]
             )
             .map(csvCell)
             .join(',')
