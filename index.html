@@ -1388,23 +1388,24 @@ function cardOrder(subs) {
   return out;
 }
 function failedUnits(subs, marks) {
-  var out = [];
+  /* plain: failed subjects without a PBA part. pba: failed subjects that have a PBA part, with the part that failed */
+  var plain = [],
+    pba = [];
   subs.forEach(function (s, j) {
     if (s.of != null) return;
-    var parts = [];
+    var parts = [],
+      has = subs.some(function (q) {
+        return q.of === j;
+      });
     if (badAt(subs, marks, j)) parts.push('theory');
     subs.forEach(function (q, k) {
       if (q.of === j && badAt(subs, marks, k)) parts.push('PBA');
     });
-    var hasPba = subs.some(function (q) {
-      return q.of === j;
-    });
-    if (parts.length) out.push(s.n + (hasPba ? ' (' + parts.join(' and ') + ')' : ''));
+    if (!parts.length) return;
+    if (has) pba.push(s.n + ' (' + parts.join(' and ') + ')');
+    else plain.push(s.n);
   });
-  subs.forEach(function (s, j) {
-    if (s.of == null && /PBA$/i.test(s.n) && badAt(subs, marks, j) && out.indexOf(s.n) < 0) out.push(s.n);
-  });
-  return out;
+  return { plain: plain, pba: pba };
 }
 /* position: 0 means the student has no position (failed a subject) */
 function posKey(r) {
@@ -3562,15 +3563,18 @@ function cardDraw(doc, d, issued) {
   doc.setFontSize(9);
   doc.text(cardRemark(d), 105, y + 13.6, { align: 'center' });
   y += 17 + 5;
-  var fu = failedUnits(subs, r[3]);
-  if (fu.length) {
+  var fu = failedUnits(subs, r[3]),
+    fls = [];
+  if (fu.pba.length) fls.push('PBA subjects failed: ' + fu.pba.join(', '));
+  fls.forEach(function (t) {
     ink(BAD);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9);
-    var fl = doc.splitTextToSize(lat('Failed in: ' + fu.join(', ')), 180);
+    var fl = doc.splitTextToSize(lat(t), 180);
     doc.text(fl, 105, y + 1.5, { align: 'center' });
-    y += fl.length * 4 + 3;
-  }
+    y += fl.length * 4 + 2;
+  });
+  if (fls.length) y += 1;
   /* rule */
   if (y < 262) {
     ink(MUT);
@@ -3951,7 +3955,7 @@ function rcHtml(d) {
     '<table><thead><tr><th>Sr</th><th class="l">Subject</th><th>Total</th><th>Passing</th><th>Obtained</th><th>Status</th></tr></thead><tbody>' + rows +
     '<tr class="tt"><td></td><td class="l"><b>Total</b></td><td><b>' + d.total + '</b></td><td></td><td><b>' + r[4] + '</b></td><td></td></tr></tbody></table>' +
     '<div class="rc-k"><div><span>Percentage</span><b>' + oneDec(r[5]) + '%</b></div><div><span>Grade</span><b>' + esc(r[9]) + '</b></div><div><span>Position</span><b>' + (r[7] > 0 ? ordN(r[7]) : '–') + '</b></div><div><span>Failed subjects</span><b class="' + (r[6] ? 'bad' : '') + '">' + r[6] + '</b></div></div>' +
-    '<div class="rc-r ' + (pass ? 'p' : 'f') + '"><b>RESULT: ' + (pass ? 'PASS' : 'FAIL') + '</b><span>' + esc(cardRemark(d)) + '</span></div>' + (fu.length ? '<p class="rc-n bad" style="font-style:normal;font-weight:700">Failed in: ' + esc(fu.join(', ')) + '</p>' : '') +
+    '<div class="rc-r ' + (pass ? 'p' : 'f') + '"><b>RESULT: ' + (pass ? 'PASS' : 'FAIL') + '</b><span>' + esc(cardRemark(d)) + '</span></div>' + (fu.pba.length ? '<p class="rc-n bad" style="font-style:normal;font-weight:700">PBA subjects failed: ' + esc(fu.pba.join(', ')) + '</p>' : '') +
     '<p class="rc-n">Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. A subject with a PBA part is passed only when both parts are passed. An empty or absent mark counts as failed. A position is given only to students who pass every subject.</p></div></div>'
   );
 }
