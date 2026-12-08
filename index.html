@@ -3580,7 +3580,7 @@ function cardDraw(doc, d, issued) {
     ink(MUT);
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(7.5);
-    var note = 'Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. A subject with a PBA part is passed only when both parts are passed. An empty or absent (A) mark counts as failed. A position is given only to students who pass every subject.';
+    var note = 'Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. ' + (d.cls === '10th' || d.cls === '2nd Year' ? 'Failing Theory or PBA means failing the subject (Computer, Biology, Physics, Chemistry). ' : '') + 'An empty or absent (A) mark counts as failed. A position is given only to students who pass every subject.';
     doc.text(doc.splitTextToSize(note, 180), 105, y + 2, { align: 'center' });
   }
   /* signatures */
@@ -3956,7 +3956,7 @@ function rcHtml(d) {
     '<tr class="tt"><td></td><td class="l"><b>Total</b></td><td><b>' + d.total + '</b></td><td></td><td><b>' + r[4] + '</b></td><td></td></tr></tbody></table>' +
     '<div class="rc-k"><div><span>Percentage</span><b>' + oneDec(r[5]) + '%</b></div><div><span>Grade</span><b>' + esc(r[9]) + '</b></div><div><span>Position</span><b>' + (r[7] > 0 ? ordN(r[7]) : '–') + '</b></div><div><span>Failed subjects</span><b class="' + (r[6] ? 'bad' : '') + '">' + r[6] + '</b></div></div>' +
     '<div class="rc-r ' + (pass ? 'p' : 'f') + '"><b>RESULT: ' + (pass ? 'PASS' : 'FAIL') + '</b><span>' + esc(cardRemark(d)) + '</span></div>' + (fu.pba.length ? '<p class="rc-n bad" style="font-style:normal;font-weight:700">PBA subjects failed: ' + esc(fu.pba.join(', ')) + '</p>' : '') +
-    '<p class="rc-n">Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. A subject with a PBA part is passed only when both parts are passed. An empty or absent mark counts as failed. A position is given only to students who pass every subject.</p></div></div>'
+    '<p class="rc-n">Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. ' + (d.cls === '10th' || d.cls === '2nd Year' ? 'Failing Theory or PBA means failing the subject (Computer, Biology, Physics, Chemistry). ' : '') + 'An empty or absent mark counts as failed. A position is given only to students who pass every subject.</p></div></div>'
   );
 }
 async function initP() {
