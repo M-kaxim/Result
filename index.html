@@ -949,13 +949,16 @@ table.rt tr.tot td {
   display: block;
   height: 100%;
 }
-.g1 { background: #1b7a49; }
-.g2 { background: #4aa36b; }
-.g3 { background: #8cbf5a; }
-.g4 { background: #d1b84a; }
-.g5 { background: #e08e3b; }
-.g6 { background: #d9652f; }
-.g7 { background: #c0392b; }
+.g1 { background: #0f6b3a; }
+.g2 { background: #1b7a49; }
+.g3 { background: #4aa36b; }
+.g4 { background: #8cbf5a; }
+.g5 { background: #b6c94a; }
+.g6 { background: #d1b84a; }
+.g7 { background: #e08e3b; }
+.g8 { background: #d9652f; }
+.g9 { background: #c9482d; }
+.g10 { background: #9e2a1f; }
 .glg {
   display: flex;
   flex-wrap: wrap;
@@ -1254,7 +1257,7 @@ table.rt tr.tot td {
 <script>
 const Q = new URLSearchParams(location.search);
 const K = (Q.get('t') || '').replace(/[^A-Za-z0-9_-]/g, ''), AK = Q.get('admin') || '', PT = (Q.get('p') || '').replace(/[^A-Za-z0-9_-]/g, ''), CT = (Q.get('c') || '').replace(/[^A-Za-z0-9_-]/g, '');
-const API = 'https://script.google.com/macros/s/AKfycbyots2h7mftWiQb6P1_XfUq8piX56nNNuRfJtI_nUaFr8bfkPIICR4FoMAiRpX9A9tm/exec';
+const API = 'PASTE-YOUR-APPS-SCRIPT-EXEC-URL-HERE';
 const STATIC = !!API;
 const NL = String.fromCharCode(10); // new line (no backslashes anywhere in this file)
 const $ = (s) => document.querySelector(s);
@@ -1360,6 +1363,9 @@ async function copy(text, okMsg) {
   );
 }
 
+/* grading scale of the school */
+var GRADE_TXT = { 'A++': 'Exceptional', 'A+': 'Outstanding', A: 'Excellent', 'B++': 'Very Good', 'B+': 'Good', B: 'Fairly Good', C: 'Above Average', D: 'Average', E: 'Below Average', U: 'Unsatisfactory' };
+var GRADE_KEY = 'A++ 95-100  |  A+ 90-94  |  A 85-89  |  B++ 80-84  |  B+ 75-79  |  B 70-74  |  C 60-69  |  D 50-59  |  E 40-49  |  U below 40';
 /* PBA: a subject with a PBA part (Physics + Physics PBA) is one subject. Column of the PBA has sb.of = column of its theory. */
 function badAt(subs, marks, j) {
   var v = marks[j];
@@ -2436,8 +2442,8 @@ var RS = {
   run: 0,
   at: 0,
 };
-var RS_GC = { 'A+': 'g1', A: 'g2', B: 'g3', C: 'g4', D: 'g5', E: 'g6', F: 'g7' };
-var RS_GR = ['A+', 'A', 'B', 'C', 'D', 'E', 'F'];
+var RS_GC = { 'A++': 'g1', 'A+': 'g2', A: 'g3', 'B++': 'g4', 'B+': 'g5', B: 'g6', C: 'g7', D: 'g8', E: 'g9', U: 'g10' };
+var RS_GR = ['A++', 'A+', 'A', 'B++', 'B+', 'B', 'C', 'D', 'E', 'U'];
 
 function rsHas(k) {
   return RS.sel.indexOf(k) >= 0;
@@ -4999,7 +5005,7 @@ function cardDraw(doc, d, issued) {
     stroke(LINE);
     doc.setLineWidth(0.3);
     fill([250, 252, 252]);
-    doc.roundedRect(x, y, 43, 20, 2, 2, 'FD');
+    doc.roundedRect(x, y, 43, 21, 2, 2, 'FD');
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7);
     ink(MUT);
@@ -5007,9 +5013,15 @@ function cardDraw(doc, d, issued) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(18);
     ink(i === 3 && r[6] > 0 ? BAD : TEAL);
-    doc.text(bv[i], x + 21.5, y + 16.5, { align: 'center' });
+    doc.text(bv[i], x + 21.5, y + (i === 1 ? 14.5 : 16), { align: 'center' });
+    if (i === 1) {
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      ink(MUT);
+      doc.text(GRADE_TXT[r[9]] || '', x + 21.5, y + 18.8, { align: 'center' });
+    }
   });
-  y += 20 + 6;
+  y += 21 + 6;
   /* result banner */
   fill(pass ? OK : BAD);
   doc.roundedRect(13, y, 184, 15, 2, 2, 'F');
@@ -5044,7 +5056,7 @@ function cardDraw(doc, d, issued) {
     y += nl.length * 3.3 + 2;
   }
   /* signatures: the signature picture sits on its line; it gets the room that is left under the result */
-  var SY = 276,
+  var SY = 273.5,
     room = Math.min(22, SY - 1.5 - y);
   stroke(INK);
   doc.setLineWidth(0.3);
@@ -5069,14 +5081,18 @@ function cardDraw(doc, d, issued) {
     doc.setFontSize(8.5);
     doc.text(['Examination Incharge', 'Assistant Vice Principal', 'Vice Principal (Academics)'][i], cx, SY + 4.5, { align: 'center' });
   });
+  ink(MUT);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.4);
+  doc.text('Grading:  ' + GRADE_KEY, 105, SY + 8.4, { align: 'center' });
   /* footer */
   stroke(LINE);
   doc.setLineWidth(0.2);
-  doc.line(13, 283, 197, 283);
+  doc.line(13, 283.6, 197, 283.6);
   ink(MUT);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
-  doc.text('Computer generated result card, issued on ' + issued + '.   ' + lat(d.school), 105, 286.5, { align: 'center' });
+  doc.text('Computer generated result card, issued on ' + issued + '.   ' + lat(d.school), 105, 287, { align: 'center' });
 }
 function cardMake(items, onProg) {
   return cardLib().then(function () {
@@ -5430,9 +5446,9 @@ function rcHtml(d) {
     '<div class="rc-i"><div><span>Student name</span><b>' + esc(r[1]) + '</b></div><div><span>Roll number</span><b>' + esc(r[0]) + '</b></div><div><span>Father’s name</span><b>' + esc(r[2] || '–') + '</b></div><div><span>Exam</span><b>' + esc(d.term) + '</b></div></div>' +
     '<table><thead><tr><th>Sr</th><th class="l">Subject</th><th>Total</th><th>Passing</th><th>Obtained</th><th>Status</th></tr></thead><tbody>' + rows +
     '<tr class="tt"><td></td><td class="l"><b>Total</b></td><td><b>' + d.total + '</b></td><td></td><td><b>' + r[4] + '</b></td><td></td></tr></tbody></table>' +
-    '<div class="rc-k"><div><span>Percentage</span><b>' + oneDec(r[5]) + '%</b></div><div><span>Grade</span><b>' + esc(r[9]) + '</b></div><div><span>Position</span><b>' + (r[7] > 0 ? ordN(r[7]) : '–') + '</b></div><div><span>Failed subjects</span><b class="' + (r[6] ? 'bad' : '') + '">' + r[6] + '</b></div></div>' +
+    '<div class="rc-k"><div><span>Percentage</span><b>' + oneDec(r[5]) + '%</b></div><div><span>Grade</span><b>' + esc(r[9]) + '</b><small style="display:block;font-size:11px;color:#6a7689">' + esc(GRADE_TXT[r[9]] || '') + '</small></div><div><span>Position</span><b>' + (r[7] > 0 ? ordN(r[7]) : '–') + '</b></div><div><span>Failed subjects</span><b class="' + (r[6] ? 'bad' : '') + '">' + r[6] + '</b></div></div>' +
     '<div class="rc-r ' + (pass ? 'p' : 'f') + '"><b>RESULT: ' + (pass ? 'PASS' : 'FAIL') + '</b><span>' + esc(cardRemark(d)) + '</span></div>' + (fu.pba.length ? '<p class="rc-n bad" style="font-style:normal;font-weight:700">PBA subjects failed: ' + esc(fu.pba.join(', ')) + '</p>' : '') +
-    '<p class="rc-n">Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. ' + (d.cls === '10th' || d.cls === '2nd Year' ? 'Failing Theory or PBA means failing the subject (Computer, Biology, Physics, Chemistry). ' : '') + 'An empty or absent mark counts as failed. A position is given only to students who pass every subject.</p></div></div>'
+    '<p class="rc-n">Passing rule: at least ' + d.passPct + '% marks and not more than ' + d.maxFail + ' failed subject' + (d.maxFail === 1 ? '' : 's') + '. ' + (d.cls === '10th' || d.cls === '2nd Year' ? 'Failing Theory or PBA means failing the subject (Computer, Biology, Physics, Chemistry). ' : '') + 'An empty or absent mark counts as failed. A position is given only to students who pass every subject.</p><p class="rc-n" style="font-style:normal">Grading: ' + GRADE_KEY + '</p></div></div>'
   );
 }
 async function initP() {
@@ -5901,10 +5917,10 @@ function ctpDraw() {
 }
 /* ---------- admin tab: Subjects ---------- */
 var SUBREP = null;
-function subNames(cls) {
+function subNames(cls, sec) {
   var out = [];
   C.sections.forEach(function (s) {
-    if (s.cls === cls)
+    if (s.cls === cls && (!sec || sec === 'All sections' || s.name === sec))
       (s.subjects || []).forEach(function (x) {
         if (out.indexOf(x.n) < 0) out.push(x.n);
       });
@@ -5919,7 +5935,7 @@ function subDraw() {
   Array.prototype.forEach.call(document.querySelectorAll('#subs .pbc'), function (x) {
     chk[x.value] = x.checked;
   });
-  ['sa-c', 'sa-n', 'sr-c', 'sr-f', 'sr-t', 'pb-c'].forEach(function (id) {
+  ['sa-c', 'sa-s', 'sa-n', 'sd-c', 'sd-s', 'sd-f', 'sr-c', 'sr-f', 'sr-t', 'pb-c'].forEach(function (id) {
     var x = document.getElementById(id);
     if (x) keep[id] = x.value;
   });
@@ -5938,10 +5954,22 @@ function subDraw() {
     }).join('') + '</select>';
   }
   var rc = keep['sr-c'] && opts.indexOf(keep['sr-c']) >= 0 ? keep['sr-c'] : opts[0];
-  var h = '<div class="card"><h2>Add a subject</h2><p class="hint">Adds one new column to every section of the class, in every exam tab. Marks, formulas and the links you already sent stay exactly as they are. You get a new link for the new subject.</p>';
-  h += '<label class="lbl" for="sa-c">Class</label>' + sel('sa-c', opts, keep['sa-c']) + '<label class="lbl" for="sa-n">Subject name</label><input id="sa-n" autocomplete="off" maxlength="30" placeholder="For example Tarjuma-tul-Quran" value="' + esc(keep['sa-n'] || '') + '"><div style="margin-top:12px"><button class="btn" data-sub="add">Add subject</button></div></div>';
+  function secList(c) {
+    return ['All sections'].concat(
+      C.sections.filter(function (x) {
+        return x.cls === c;
+      }).map(function (x) {
+        return x.name;
+      }),
+    );
+  }
+  var dc = keep['sd-c'] && opts.indexOf(keep['sd-c']) >= 0 ? keep['sd-c'] : opts[0];
+  var h = '<div class="card"><h2>Add a subject</h2><p class="hint">Adds one new column to every section of the class, or only to the one section you choose, in every exam tab of that section. Marks, formulas and the links you already sent stay exactly as they are. You get a new link for the new subject.</p>';
+  h += '<label class="lbl" for="sa-c">Class</label>' + sel('sa-c', opts, keep['sa-c']) + '<label class="lbl" for="sa-s">Section</label>' + sel('sa-s', secList(keep['sa-c'] && opts.indexOf(keep['sa-c']) >= 0 ? keep['sa-c'] : opts[0]), keep['sa-s']) + '<label class="lbl" for="sa-n">Subject name</label><input id="sa-n" autocomplete="off" maxlength="30" placeholder="For example Tarjuma-tul-Quran" value="' + esc(keep['sa-n'] || '') + '"><div style="margin-top:12px"><button class="btn" data-sub="add">Add subject</button></div></div>';
   h += '<div class="card"><h2>Rename a subject</h2><p class="hint">Use this when a subject changes its name, for example Islamiat becomes Tarjuma-ul-Quran. The same teacher link keeps working and the marks already entered stay. Do not rename the heading inside Excel yourself, because then the old link stops working.</p>';
   h += '<label class="lbl" for="sr-c">Class</label>' + sel('sr-c', opts, rc) + '<label class="lbl" for="sr-f">Current name</label>' + sel('sr-f', subNames(rc), keep['sr-f']) + '<label class="lbl" for="sr-t">New name</label><input id="sr-t" autocomplete="off" maxlength="30" placeholder="New subject name" value="' + esc(keep['sr-t'] || '') + '"><div style="margin-top:12px"><button class="btn" data-sub="ren">Rename subject</button></div></div>';
+  h += '<div class="card"><h2>Delete a subject</h2><p class="hint">Removes the subject column from the sheet of every section of the class, or only from the section you choose. <b>The marks in that column are erased</b> and its teacher link stops working. Other subjects, other sections and all other links stay.</p>';
+  h += '<label class="lbl" for="sd-c">Class</label>' + sel('sd-c', opts, dc) + '<label class="lbl" for="sd-s">Section</label>' + sel('sd-s', secList(dc), keep['sd-s']) + '<label class="lbl" for="sd-f">Subject to delete</label>' + sel('sd-f', subNames(dc, keep['sd-s']), keep['sd-f']) + '<div style="margin-top:12px"><button class="btn red" data-sub="del">Delete subject</button></div></div>';
   var pc = keep['pb-c'] && opts.indexOf(keep['pb-c']) >= 0 ? keep['pb-c'] : opts.indexOf('10th') >= 0 ? '10th' : opts[0],
     all = subNames(pc),
     base = all.filter(function (n) {
@@ -5972,7 +6000,7 @@ function subDraw() {
   };
 })();
 document.addEventListener('change', function (e) {
-  if (e.target.id === 'pb-c' && typeof C !== 'undefined' && C) return subDraw();
+  if ((e.target.id === 'pb-c' || e.target.id === 'sa-c' || e.target.id === 'sd-c' || e.target.id === 'sd-s') && typeof C !== 'undefined' && C) return subDraw();
   if (e.target.id === 'sr-c' && typeof C !== 'undefined' && C) {
     var f = document.getElementById('sr-f');
     f.innerHTML = subNames(e.target.value)
@@ -6046,13 +6074,34 @@ document.addEventListener('click', function (e) {
     var cls = document.getElementById('sa-c').value,
       nm = document.getElementById('sa-n').value.trim();
     if (nm.length < 2) return toast('Write the subject name', 'bad');
-    dialog('Add ' + nm + ' to ' + cls + '?', 'A new column is added to every ' + esc(cls) + ' sheet, in every exam tab. Nothing else changes. This can take a minute.', 'Add subject', 'Cancel').then(function (ok) {
+    var sc = document.getElementById('sa-s').value,
+      sec = sc === 'All sections' ? '' : sc,
+      where = sec ? cls + ' ' + sec : cls;
+    dialog('Add ' + nm + ' to ' + where + '?', 'A new column is added to ' + (sec ? 'the ' + esc(where) + ' sheet' : 'every ' + esc(cls) + ' sheet') + ', in every exam tab. Nothing else changes. This can take a minute.', 'Add subject', 'Cancel').then(function (ok) {
       if (!ok) return;
       SUBREP = null;
       act(b, async function () {
-        var r = await call('addsub', { cls: cls, name: nm });
+        var r = await call('addsub', { cls: cls, sec: sec, name: nm });
         SUBREP = r.report && r.report.subject;
         if (SUBREP && !SUBREP.failed.length) document.getElementById('sa-n').value = '';
+        return r;
+      });
+    });
+    return;
+  }
+  if (m === 'del') {
+    var dcl = document.getElementById('sd-c').value,
+      dsc = document.getElementById('sd-s').value,
+      dsec = dsc === 'All sections' ? '' : dsc,
+      dnm = document.getElementById('sd-f').value,
+      dw = dsec ? dcl + ' ' + dsec : 'every ' + dcl + ' section';
+    if (!dnm) return toast('Choose the subject to delete', 'bad');
+    dialog('Delete ' + dnm + ' from ' + dw + '?', 'The ' + esc(dnm) + ' column and ALL marks in it are erased from the Google Sheet (every exam tab). Its teacher link stops working. This cannot be undone here (use File > Version history in Google Sheets to go back).', 'Delete subject', 'Cancel').then(function (ok) {
+      if (!ok) return;
+      SUBREP = null;
+      act(b, async function () {
+        var r = await call('delsub', { cls: dcl, sec: dsec, name: dnm });
+        SUBREP = r.report && r.report.subject;
         return r;
       });
     });
